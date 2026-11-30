@@ -40,8 +40,10 @@ namespace MegaTank
                 if (part <= 0) continue;
 
                 string tag = Liquid.Liquids[i].currentPart;
-                int from = source.ReadTagInt(tag);
-                int to = target.ReadTagInt(tag);
+                // 兼容公版 0.46D（11/9，1.0.0.7）：`ReadTagInt` 是 1.0.0.15 才加的；
+                // `GetTagReadonly(...).GetInt()` 从公版到 1.0.0.16 都在（液体 tag 已在 Init 时建好）。
+                int from = source.GetTagReadonly(tag).GetInt();
+                int to = target.GetTagReadonly(tag).GetInt();
                 if (part > from) part = from;
                 if (part <= 0) continue;
 

@@ -3,7 +3,7 @@
 A water-storage mod for **Probably Stolen** (Unity / Mono, official built-in ModLoader).
 一个给《Probably Stolen》用的储水 mod（官方内置 ModLoader）。
 
-当前版本：**0.17.0** · 2026-11-30
+当前版本：**0.17.1** · 2026-11-30
 
 - **Main tank + 24 insert cells** — 0.1 t (100 L) to start, 2.0 t at max, **50.0 t** fully loaded (4×6 cells)
 - **Overflow / refill** — extra water automatically flows into the cells; the main tank pulls it back below 90% in machine-reserve mode

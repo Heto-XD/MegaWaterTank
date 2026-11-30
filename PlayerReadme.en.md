@@ -1,6 +1,6 @@
 # Mega Water Tank
 
-Version: 0.17.0 · 2026-11-30
+Version: 0.17.1 · 2026-11-30
 
 ## What it is
 

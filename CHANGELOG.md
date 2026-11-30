@@ -1,5 +1,31 @@
 # 更新日志
 
+## 0.17.1 — 2026-11-30
+
+**公版 0.46D（11/9 公开分支，对应 1.0.0.7）兼容修复。**
+
+### 改动
+
+- `LiquidMove` 不再调用 `GameItem.ReadTagInt` —— 该方法是 1.0.0.15 才加入的，
+  公版 0.46D 没有，水库/溢出搬水首次 JIT 会 `MissingMethodException`。
+  改用 `GetTagReadonly(tag).GetInt()`（与 `Capacity` 同口径；液体 tag 已由
+  `WaterHelper.InitLiquidContainerItem` 建好）。
+- 公版日志确认关键接口存在且顺序一致：`ModHook.OnGenerateCustomerVeryLate`、
+  `StoreClientManager.clientStack`、`StoreClient.clientBlackIdList`、
+  `StoreClientList.CreateMerchant`、`IsClientRefusingItem` 的黑名单优先于
+  `ALL_TYPE_EXCEPT_CONTRABAND`。
+- 0.17.0 的“可出售 + merchant 拒收”行为不变。
+
+### 验证
+
+- `dotnet build -c Release`：0 警告 0 错误；版本同步、玩家文档、API 兼容门禁通过。
+- 2026-11-30 **公版 0.46D 实机通过**（`Player.log` 的 `audit: game 0.46D`）：
+  `[MegaTank] Init v0.17.1`、`同行收购拦截已就绪`、`属性对齐…（可出售）`、
+  `水库…主池→子胆 10000 ml` 均正常；全程 **0 Exception / 0 MissingMethod / 0 Error**。
+- 1.0.0.16 beta 实机：0.17.0 用户验收成功（0 Exception / 0 Error）。
+- 已知非致命差异：1.0.0.7 源码没有 `ModReflect`，打开设置面板时分组名可能回退为
+  “English / 中文”并排（`CfgLocale.ApplyTo` 有 catch），不影响玩法/存档。
+
 ## 0.17.0 — 2026-11-30
 
 **可出售了：摘掉自定义主池/内胆的 `NOT_FOR_RESALE`；收租日杂货商 `merchant` 继续拒收。**
@@ -30,8 +56,10 @@
 ### 验证
 
 - 2026-11-30 `dotnet build -c Release`：**0 警告 0 错误**；版本同步、玩家文档、API 兼容门禁全通过。
-- 实机尚未验证（本次未启用自动化测试授权）；待验证：
-  收租日 merchant 拒收空/满主池与内胆、普通顾客/水商不受影响、旧档可售状态、嵌套容器路径。
+- 2026-11-30 用户实机验收成功（游戏 1.0.0.16）：`Player.log` 中 `[MegaTank] 同行收购拦截已就绪`、
+  `属性对齐：mega_water_tank（可出售）` / `mega_water_cell（可出售）`，电话下单/扩容/水库/溢出正常；
+  全程 **0 Exception / 0 Error**。
+- 待补：收租日 merchant 拒收空/满主池与内胆、普通顾客/水商不受影响、旧档可售状态、嵌套容器路径的逐项回归。
 
 ## 0.16.0 — 2026-11-25
 
