@@ -8,7 +8,8 @@ using UnityEngine;
 namespace MegaTank
 {
     /// <summary>
-    /// 入口：容器（主池 + 16 内胆槽）+ R1 溢出 + R2 回补 + 档图巡检 + tooltip。
+    /// 入口：容器（主池 + 24 内胆槽）+ R1 溢出 + R2 回补 + 档图巡检 + tooltip
+    /// + 0.17.0 同行收购拦截（merchant 拒收本 mod 容器）。
     /// 电话订购与三语本地化在 P2。
     ///
     /// 本程序集**不含 [HarmonyPatch] 特性补丁**：其中一个目标（AddWater）的方法体
@@ -46,6 +47,8 @@ namespace MegaTank
             Step("订阅夜间回填", () => ModHook.OnGoingSleepLate += TankRuntime.OnGoingSleepLate);
             // 电话商城的「每日一次」靠起床递减（等价于原版 NetworkUpgrade.OnDayStart）
             Step("订阅起床冷却", () => ModHook.OnWakingUpLate += Services.OnWakingUp);
+            // 0.17.0：同行收购拦截（只拦收租日 merchant；官方事件，不装 Harmony 补丁）
+            Step("订阅同行收购拦截", MerchantGuard.Install);
             Step("启动巡检", TankRuntime.EnsureTicker);
 
             // ★ 必须在加载期装：主菜单 → Modding → 齿轮就能打开配置面板，
@@ -66,6 +69,7 @@ namespace MegaTank
             Step("退订夜间结算", () => ModHook.OnHandlingNightlyServicesLate -= TankRuntime.OnNightlyServicesLate);
             Step("退订夜间回填", () => ModHook.OnGoingSleepLate -= TankRuntime.OnGoingSleepLate);
             Step("退订起床冷却", () => ModHook.OnWakingUpLate -= Services.OnWakingUp);
+            Step("退订同行收购拦截", MerchantGuard.Uninstall);
             Step("撤销电话名片", PhoneCard.Uninstall);
             Step("撤销服务注册", Services.Unregister);
             Step("卸载配置面板补丁", ConfigSectionPatch.Uninstall);

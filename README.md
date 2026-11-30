@@ -3,7 +3,7 @@
 A water-storage mod for **Probably Stolen** (Unity / Mono, official built-in ModLoader).
 一个给《Probably Stolen》用的储水 mod（官方内置 ModLoader）。
 
-当前版本：**0.15.0** · 2026-11-24
+当前版本：**0.17.0** · 2026-11-30
 
 - **Main tank + 24 insert cells** — 0.1 t (100 L) to start, 2.0 t at max, **50.0 t** fully loaded (4×6 cells)
 - **Overflow / refill** — extra water automatically flows into the cells; the main tank pulls it back below 90% in machine-reserve mode
@@ -13,6 +13,7 @@ A water-storage mod for **Probably Stolen** (Unity / Mono, official built-in Mod
 - **Configurable** — numeric inputs with clamping; reservoir target, machine reserve amount, auto mode and all-day reserve
 - **Real water** — hydroponics, purifiers and the water scanner recognise it through the vanilla rules
 - **Vanilla-style item data** — container value 350 (tank) / 25 (cell), metal/plastic sounds, and it fits into any container the vanilla tank fits in
+- **Sellable, with one exception** — the tank and cells can be sold like normal containers; the rent-day merchant will not buy these two custom items, so a huge tank cannot be used to dump bulk water on that buyer
 - **Vanilla tooltip** — volume, quality and scanner results come from the vanilla water-container tooltip; the mod only appends a "Total" and a "Cells" line
 - **Water tint** — the water colour follows the liquid inside, using the same computation as vanilla bottles
 - **Phone ordering** — the "Hetao Water Co." contact (#21474836#) opens the service page; capacity expands +100 L per purchase (19 steps), no cooldown

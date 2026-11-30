@@ -1,6 +1,6 @@
 # Mega Water Tank
 
-Version: 0.16.0 · 2026-11-25
+Version: 0.17.0 · 2026-11-30
 
 ## What it is
 
@@ -79,7 +79,7 @@ The right 2×2 area holds **4 filter cartridges**:
 - **Stacked cells are skipped by reservoir/overflow**: split them into single cells; the log says so.
 - Filters only clean main-tank inflow; reservoir movement does not purify old dirty water.
 - Purifiers barely work on a tank this size — purify a small bottle first, then pour it in.
-- Cannot be sold to anyone (to keep the economy intact).
+- **Sellable**: the tank and cells no longer carry the "not for resale" flag; value still follows vanilla rules. The merchant who visits on rent day will not buy these two custom containers, which prevents bulk water sales from a huge tank.
 - **Do not throw a full tank into the trash**: its cells go with it.
 
 ## Languages

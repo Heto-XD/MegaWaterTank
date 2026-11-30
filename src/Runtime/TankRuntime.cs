@@ -102,7 +102,7 @@ namespace MegaTank
 
                 // 容量兜底不再每 tick 跑：进档/升级有 Capacity.ApplyAll；
                 // 这里只跟着索引刷新周期做一次，省掉每 0.25 s 的 TagState 读取。
-                // 同一周期顺带校正 0.12.0 的原版属性（基础价 / NOT_FOR_RESALE / 旧容器 tag），
+                // 同一周期顺带校正原版属性（基础价 / 可售状态 / 旧容器 tag），
                 // 兜住“玩家从背包把老档水箱搬进店里”的情况。
                 if (refreshed && !dragging)
                 {

@@ -1,5 +1,38 @@
 # 更新日志
 
+## 0.17.0 — 2026-11-30
+
+**可出售了：摘掉自定义主池/内胆的 `NOT_FOR_RESALE`；收租日杂货商 `merchant` 继续拒收。**
+
+### 改动
+
+- 主池/内胆不再永久不可售。旧档 state 里的 `NOT_FOR_RESALE` 由 `TankAttributes#Ensure`
+  在进档/巡检时摘掉；`itemTypes` 里的可见类型也一并清掉。
+- **只拦同行**：订阅官方 `ModHook.OnGenerateCustomerVeryLate`，给 `merchant` 的
+  `clientBlackIdList` 加入 `mega_water_tank` / `mega_water_cell`。
+  `StoreClient#IsClientRefusingItem` 先查黑名单，再走 `ALL_TYPE_EXCEPT_CONTRABAND`，
+  所以杂货商不会收这两个自定义容器；普通顾客/水商不受影响。
+- **没有 Harmony 补丁、没有 UI 提示**：不碰 `IsClientBuyingThisItem`，
+  不新增 tooltip/对话行；merchant 只会显示原版“不感兴趣”。
+- **fail-closed**：只有 `MerchantGuard.Ready`（事件订阅成功）才摘 `NOT_FOR_RESALE`；
+  订阅失败时物品继续不可售，避免把 merchant 全收漏洞放出去。
+- 物品 tag 核对：核心水容器 tag（`LIQUID_CONTAINER_TAG`、基础价、容量、
+  `CURRENT_PART_*`、`CHEMICAL_INTENT_TAG`、`CONTAINER_TEMP_TAG`）齐全；
+  **不加** 原版 `WATER_TANK_TAG`（会启用原版废金属/金属锭升级，绕过本 mod 扩容价），
+  也不加 `CONTAINER_TAG`（会重新限制嵌套/存储）。
+
+### 兼容
+
+- `clientBlackIdList` 是客户运行时字段，`clientStack` 不存盘；读档/重开无残留。
+- 旧档无需转换：进档后 `TankAttributes.ApplyAll` 会统一校正可售状态。
+- 版本号同步：manifest / `Ids.Version` / release.profile / 两份 PlayerReadme / README / 工坊描述。
+
+### 验证
+
+- 2026-11-30 `dotnet build -c Release`：**0 警告 0 错误**；版本同步、玩家文档、API 兼容门禁全通过。
+- 实机尚未验证（本次未启用自动化测试授权）；待验证：
+  收租日 merchant 拒收空/满主池与内胆、普通顾客/水商不受影响、旧档可售状态、嵌套容器路径。
+
 ## 0.16.0 — 2026-11-25
 
 **不再占用原版界面：商品从王尔德「人脉」窗口搬到电话对话里下单。**

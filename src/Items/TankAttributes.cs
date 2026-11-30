@@ -9,7 +9,7 @@ using UnityEngine;
 namespace MegaTank
 {
     /// <summary>
-    /// 原版属性对齐 + 老档迁移（0.12.0）。
+    /// 原版属性对齐 + 老档迁移（0.12.0 / 0.17.0）。
     ///
     /// 为什么需要单独一层：
     ///   读档顺序是 <c>DirectoryMaster.Item(id)</c> 先跑工厂（新属性已经写好）→
@@ -18,6 +18,11 @@ namespace MegaTank
     ///   所以旧档里的基础价 0、`itemTypes` 里的 `NOT_FOR_RESALE`、state 里的
     ///   `CONTAINER_TAG` / `STORABLE_PACKAGE_TAG` 都会盖掉工厂新值，必须在
     ///   <c>onLoaded</c>（以及进档后的巡检兜底）里再校正一次。
+    ///
+    /// 0.17.0 可出售：
+    ///   · 只有同行收购拦截 <see cref="MerchantGuard"/> 订阅成功（Ready）时才摘掉
+    ///     `NOT_FOR_RESALE`；订阅失败则保持/补回，避免 merchant 全收漏洞复活（fail-closed）。
+    ///   · 仍保留 `MEGA_TANK_TAG` / `MEGA_CELL_TAG`，不依赖原版 `WATER_TANK_TAG`。
     ///
     /// 纪律：
     ///   · 只认 `MEGA_TANK_TAG` / `MEGA_CELL_TAG`，绝不碰别人的物品；
@@ -98,7 +103,7 @@ namespace MegaTank
                     why += "价格 ";
                 }
 
-                // 2) NOT_FOR_RESALE 只留 tag，不留可见类型（0.12.0）。
+                // 2) NOT_FOR_RESALE：0.17.0 起可以出售，但只在同行拦截就绪后摘 tag。
                 //    直接动 itemTypes 而不是 RemoveGameItemType：后者会 DisableTag + Validate，
                 //    在 onLoaded 阶段没必要（tag 本来就在 state 里，只差一个可见条目）。
                 List<string> types = item.itemTypes;
@@ -107,8 +112,18 @@ namespace MegaTank
                     changed = true;
                     why += "类型 ";
                 }
-                if (!item.IsTag("NOT_FOR_RESALE"))
+                if (MerchantGuard.Ready)
                 {
+                    // fail-open 只在拦截已就绪时发生；merchant 由 clientBlackIdList 拒收。
+                    if (item.DisableTag("NOT_FOR_RESALE", skipValidate: true))
+                    {
+                        changed = true;
+                        why += "可出售 ";
+                    }
+                }
+                else if (!item.IsTag("NOT_FOR_RESALE"))
+                {
+                    // 订阅失败/尚未就绪：保持不可售（fail-closed），不把全收漏洞放出去。
                     item.EnableTag("NOT_FOR_RESALE", skipValidate: true);
                     changed = true;
                     why += "不可转售tag ";
@@ -138,7 +153,7 @@ namespace MegaTank
                     if (!LastMigrationLog.TryGetValue(id, out float last) || now - last >= 30f)
                     {
                         LastMigrationLog[id] = now;
-                        Log.Info("0.12.0 属性迁移：" + item.identifier + "（" + why.Trim() + "）");
+                        Log.Info("属性对齐：" + item.identifier + "（" + why.Trim() + "）");
                     }
                     if (LastMigrationLog.Count > 512) LastMigrationLog.Clear();
                 }

@@ -52,7 +52,8 @@ namespace MegaTank
             item.EnableTag("CONTAINER_TOOLTIP_TAG");
             item.EnableTag(Ids.TankTag);
             item.SetGameItemType("HOUSEHOLD_GOOD");  // 日用品类型，和子胆一致
-            item.EnableTag("NOT_FOR_RESALE");        // 只留 tag：StoreClient#IsClientRefusingItem 第一行命中，但 tooltip 不再多一行类型标签
+            // 0.17.0：先按不可售建好（fail-closed）；MerchantGuard 就绪后由 TankAttributes.Ensure 摘掉。
+            item.EnableTag("NOT_FOR_RESALE");
             AudioHelper.InitSolidMetal(item);        // 原版 water_tank 同款金属拖放音
 
             // 只有内胆能进主格
@@ -61,15 +62,17 @@ namespace MegaTank
             TankSprites.ApplyBase(item);
             item.getItemSpriteModifierForItemFunc = TankLiquidLayer.Overlays;   // 水质着色层（方案 A）
             TankSprites.AttachLoadHook(item);   // 读档不恢复 useSpriteFromMod，必须补（否则图标变 ?）
-            // 老档迁移：容器基础价 / NOT_FOR_RESALE 可见类型 / 旧的 CONTAINER_TAG 组合。
+            // 老档迁移：容器基础价 / NOT_FOR_RESALE 可售状态 / 旧的 CONTAINER_TAG 组合。
             // 读档时 state 与 itemTypes 会被存档覆盖，所以必须在 onLoaded 里再校正一次。
             item.onLoaded = (Action<GameItem>)Delegate.Combine(item.onLoaded, new Action<GameItem>(TankAttributes.OnLoaded));
             TankRegistry.Track(item);   // P0：进入本 mod 容器索引，Tick 不再全店扫描
+            // 若同行拦截已就绪，立刻摘掉工厂临时加的 NOT_FOR_RESALE；未就绪则保持不可售。
+            TankAttributes.Ensure(item);
             return item;
         }
 
         /// <summary>
-        /// 主格 4×4 + 右侧 2×2 过滤器格。
+        /// 主格 4×6 + 右侧 2×2 过滤器格。
         ///
         /// 根节点必须用 `MachineryStack`（MachineryContainer，不是 GraphNodeStorage）：
         /// 这样 `PixelWindow.children` 直接收集两个 inventory，**不会多出一个根节点**。
@@ -127,7 +130,8 @@ namespace MegaTank
 
             item.EnableTag(Ids.CellTag);
             item.SetGameItemType("HOUSEHOLD_GOOD");  // 和主池一致：日用品类型
-            item.EnableTag("NOT_FOR_RESALE");        // 只留 tag（见主池注释）
+            // 0.17.0：先按不可售建好（fail-closed）；MerchantGuard 就绪后由 TankAttributes.Ensure 摘掉。
+            item.EnableTag("NOT_FOR_RESALE");
             AudioHelper.InitPlasticBottle(item);     // 0.12.0：小水罐，塑料瓶音
 
             TankSprites.ApplyBase(item);
@@ -135,6 +139,8 @@ namespace MegaTank
             TankSprites.AttachLoadHook(item);
             item.onLoaded = (Action<GameItem>)Delegate.Combine(item.onLoaded, new Action<GameItem>(TankAttributes.OnLoaded));
             TankRegistry.Track(item);   // P0：内胆也入索引（水箱内容窗里的内胆同样由 GetAllItems 刷新兜底）
+            // 若同行拦截已就绪，立刻摘掉工厂临时加的 NOT_FOR_RESALE；未就绪则保持不可售。
+            TankAttributes.Ensure(item);
             return item;
         }
 
