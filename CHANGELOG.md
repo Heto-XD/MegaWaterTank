@@ -15,6 +15,8 @@
   `StoreClientList.CreateMerchant`、`IsClientRefusingItem` 的黑名单优先于
   `ALL_TYPE_EXCEPT_CONTRABAND`。
 - 0.17.0 的“可出售 + merchant 拒收”行为不变。
+- `manifest.xml` 的 `<GameVersions>` 扩为 **`0.46D-1.0`**；`release.profile.json`、
+  两份 PlayerReadme、README、工坊描述同步写明兼容 0.46D–1.0。
 
 ### 验证
 

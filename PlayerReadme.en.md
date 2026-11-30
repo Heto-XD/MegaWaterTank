@@ -2,6 +2,8 @@
 
 Version: 0.17.1 · 2026-11-30
 
+Game versions: **0.46D – 1.0** (public 0.46D / 1.0.0.x)
+
 ## What it is
 
 A water tank that **starts at 0.1 t (100 L)** and grows through the expansion service up to **2.0 t** for the main tank and every cell.
