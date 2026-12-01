@@ -88,6 +88,12 @@
   <Target Name="CheckPlayerDocs" BeforeTargets="Build">
     <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\scripts\check-player-docs.ps1&quot; -ProjectDir &quot;$(MSBuildProjectDirectory)&quot;" />
   </Target>
+  <!-- 文本体检（工作区 .dsh\skills\text-management）：BOM / 换行 / 断链 / 版本位 / docs 结构。
+       存量问题在 tools\text\textignore.txt 基线里不阻断；新引入的 Error 才断构建。 -->
+  <Target Name="CheckText" BeforeTargets="Build">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\scripts\text-check.ps1&quot;" />
+  </Target>
+
 
   <!-- 依赖符号核对（P1b-08）：游戏热修改名会让延迟挂载的补丁静默失效，
        所以在构建期就挡住。清单在 _modkit\lists\megatank.txt，随工作区维护。
