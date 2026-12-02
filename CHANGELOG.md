@@ -1,5 +1,67 @@
 ﻿# 更新日志
 
+## 0.17.4 — 2026-12-02
+
+**电话下单支付 / 文案失败回滚语义修复。** 区分扣费失败口径（未扣款 / 扣过钱已退回 / 扣过钱但退款失败），退款失败不再误报“今天已经买过”或谎称已退；扩容与水箱/内胆成交后，音效、日志、成交文案失败都不再回滚物品、不清冷却、不触发退款，改用三语兜底成交文案。
+**Phone-order payment / text-failure rollback fix.** Splits pay failure into no-charge / refunded / refund-failed; a refund failure no longer reports a cooldown or claims a refund happened. After a tank/cell/expand deal, sound, log and deal-text failures no longer roll back items, clear the cooldown or trigger a refund; a three-language fallback deal line is shown instead.
+
+### 改动
+
+- `TryPay` 回传失败口径：未扣款走余额不足文案；扣过钱已退回走异常已退款文案；退款失败走 `refuse.error.refund` 并置保护位。
+- 水箱 / 内胆落仓后先落成交标志，再写冷却、播音效、记日志；冷却 / 音效 / 日志各自独立兜底，失败不回滚、不清冷却。
+- 扩容写档后成交文案失败不再落入外层“已退款”分支；新增 `bought.plain` / `bought.expand.fallback` 三语兜底文案。
+
+### 验证
+
+- `dotnet build -c Release`：0 警告 0 错误；PureCheck 全绿；API 兼容 missing 0；版本同步 / 玩家文档 / 文本体检全过。
+- 1.0.0.16 实机复验两场景 **PASS**：MT-001 正常购买（`_test-runs\20261202-125715-MT-001-buy-normal`）、MT-002 满仓退款（`_test-runs\20261202-130152-MT-002-buy-full-refund`）；加载门 0 Exception / 0 MissingMethod。
+- 0.46D 未对 0.17.4 复跑；本条目不把历史 0.46D PASS 作为 0.17.4 的双版本实机证据。本次未发布。
+
+## 0.17.3 — 2026-12-02
+
+**公版 0.46D 启动 / 帧兜底修复版本。** 为兼容公版 0.46D 增加进档兜底与每秒补跑机制：旧版读档在中途中断后，电话入口仍能补装；本次仅随 0.46D 兼容修复重发，无新增玩法。
+**Public 0.46D boot / tick fallback release.** Adds a load fallback and a per-second re-check so the phone entry still installs if the old build's save load aborts early; this release carries no new gameplay.
+
+### 改动
+
+- 版本号随 0.46D 兼容修复重发为 0.17.3；代码与文档版本锚点已同步。
+- 不改变 1.0.0.16 的正常路径。
+
+### 验证
+
+- 公版 0.46D 实机 MT-001 正常购买 **PASS**（`_test-runs\20261202-114324-MT-001-buy-normal-046d`）。
+- 1.0.0.16 针对本次新构建尚未实机复跑；本条目不把 0.46D 的 PASS 作为双版本实机证据。
+
+## 0.17.2 — 2026-12-01
+
+**电话商城交易修复 / Phone-shop transaction fix.** 扣费后发货失败会整单回滚并退款；退款按人情/现金原拆分恢复。A failed delivery now rolls back the whole order and refunds in the original favour/cash split.
+
+### 改动
+
+- `Services.Buy` 改为整单交付：Tank 的主池 + 内胆要么都落进后仓，要么销毁已落位件并退款；Cell 走同一套回滚；全部成功后才写冷却。
+- `Grant` 改用新增的 `TryPlaceDistinct`：只扫后仓空格，用 `TryInventorySlot` 找空位，再用 `AcceptUnchecked` 直接提交；不经过 `TryAcceptAllOrDestroy` 的并堆分支，也不经过 ItemStacking 的 `SlotMarker.TryAcceptOnce` 合并闸门。
+- `TryPay` / `Refund` 走新增的纯逻辑 `PaymentMath.TrySplit`：人情优先、不足再扣现金，退款按原拆分恢复，不再把人情扣款一律退成现金。
+- 补三语「后仓放不下」文案；`refuse.error` 改为「没有成交，若已扣费已退回」。
+- `tests\PureCheck` 新增 7 组支付拆分用例，共 84 条断言。
+
+### 验证
+
+- `dotnet build -c Release -p:SkipDeploy=true`：0 警告 0 错误；1.0.0.16 复审时 API 兼容 435 members / 67 types，0.46D 修复后最终 462 members / 67 types，missing 0。
+- `dotnet run --project tests\PureCheck`：84/84 通过。
+- **1.0.0.16 实机通过（2026-12-02）**：正常购买后仓新增独立 tank/cell 各 `count=1`；后仓满时 UI 提示「后仓放不下，这单没成交，钱已经退给你了」，后仓条目数/现金不变，日志 `后仓没有可用落位，物品已销毁（本次交易将回滚）` + `发货失败：已回滚 0 件，按原拆分退款（人情 500 / 现金 0）`。
+- **复审修复后复跑 MT-002（2026-12-02 10:23）PASS**：`_test-runs\20261202-102347-MT-002-buy-full-refund`；日志 `按原拆分退款成功（人情 500 / 现金 0）`；B 存档四文件哈希已还原一致。
+- 1.0.0.16 复审时部署 DLL 77,824 B，SHA256 `64EA9DF1D8288ABB8DDD5DB282AC61562316FCCB6ADDBF2446693E29E4539F4E`。
+- **公版 0.46D 实机通过（2026-12-02 11:43）**：`MT-001-buy-normal-046d` PASS（`_test-runs\20261202-114324-MT-001-buy-normal-046d`）；电话簿显示「核桃水商」，水箱/内胆/扩容入口可用，购买后后仓落位 2 件。
+- 0.46D 根因：`LoadGame` 在 `DecodeSaveItem` 抛 NRE，未到 `FireOnGameLoadedLate`；新增 `Boot.EnsureLoaded` 0.46D 兜底 + FrameTicker 每秒补跑，`PhoneCard` 分支日志与主菜单早退保护。
+- 修复后 DLL 79,872 B，SHA256 `A706188D49D92B0ABB6A0EBF7488C9542F13F5693270D8B140959B21667D5B14`（`bin\Release` 与部署副本一致）。
+
+### 审查修复（2026-12-02）
+
+- 工坊英文段版本头统一为 `v0.17.2`（此前残留 `v0.17.1`）。
+- 退款失败不再对玩家显示“钱已经退给你了”；`Refund` 返回失败，UI 改为提示退款未成功，并置 `Fault.Protection`。
+- 扩容等级写入存档后，应用容量/日志失败不再触发交易退款；`Capacity.Upgrade` 用 `out committed` 把“已写档”与“可回滚”分开。
+- `_tmp/` 加入 `.gitignore`，避免审查/扫描中间文件进入提交。
+
 ## 0.17.1 — 2026-11-30
 
 **公版 0.46D（11/9 公开分支，对应 1.0.0.7）兼容修复。**

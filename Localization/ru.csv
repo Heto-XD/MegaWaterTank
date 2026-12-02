@@ -19,11 +19,14 @@ megatank.shop.suffix.nomoney, (недостаточно средств)
 megatank.shop.bought.tank,Готово. Бак и 1 ячейка в подсобке. Баланс {0}.
 megatank.shop.bought.cell,Готово. 1 ячейка в подсобке. Баланс {0}.
 megatank.shop.bought.expand,Готово. Все контейнеры теперь {0} л. Баланс {1}.
+megatank.shop.bought.plain,Сделка совершена. Баланс {0}.
+megatank.shop.bought.expand.fallback,Сделка совершена. Расширение действует. Баланс {0}.
 megatank.shop.refuse.money,Это стоит {0}; наличных и услуг не хватает.
 megatank.shop.refuse.cooldown,Это уже куплено сегодня. Приходите завтра.
 megatank.shop.refuse.maxed,Уже предел {0} л, расширять некуда.
 megatank.shop.refuse.fail,Расширение не сохранилось; деньги возвращены.
-megatank.shop.refuse.error,Что-то пошло не так; деньги не списаны. Сообщите об этой строке лога.
+megatank.shop.refuse.error,Что-то пошло не так; заказ не выполнен. Списанные деньги возвращены. Сообщите об этой строке лога.
+megatank.shop.refuse.delivery,В подсобке не нашлось места; заказ отменён и деньги возвращены. Сообщите об этой строке лога.
 megatank.shop.hangup,Завершить звонок
 
 megatank.cfg.sec.diagnostics,Диагностика
@@ -40,3 +43,6 @@ megatank.cfg.auto,Авторезерв по объёму
 megatank.cfg.auto.tip,Вкл.: ожидаемый объём + 0.5 л запаса. Выкл.: фиксированное значение выше.
 megatank.cfg.continuous,Держать резерв весь день
 megatank.cfg.continuous.tip,Выкл.: резерв перед ночью и возврат после производства. Вкл.: резерв весь день; бак показывает чуть меньше.
+megatank.shop.refuse.fail.refund,Расширение не попало в сохранение, и возврат не удался. Сообщите об этом авторе.
+megatank.shop.refuse.delivery.refund,В подсобке не нашлось места; возврат не удался. Сообщите об этом авторе.
+megatank.shop.refuse.error.refund,Заказ не завершился, возврат не удался. Сообщите об этом авторе.

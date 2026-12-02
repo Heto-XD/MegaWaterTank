@@ -16,6 +16,7 @@
     <Compile Include="Program.cs" />
     <Compile Include="..\..\src\Core\WaterMath.cs" Link="WaterMath.cs" />
     <Compile Include="..\..\src\Core\Ids.cs" Link="Ids.cs" />
+    <Compile Include="..\..\src\Phone\PaymentMath.cs" Link="PaymentMath.cs" />
   </ItemGroup>
 
 </Project>

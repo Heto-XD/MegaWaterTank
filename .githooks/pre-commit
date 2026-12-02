@@ -1,0 +1,35 @@
+#!/bin/sh
+# exception-gate v1 — 由 tools/install-exception-hook.ps1 安装；用同一脚本 -Uninstall 移除。
+# 只检查已暂存的 .cs 新增/修改行；不阻断未暂存改动。
+
+repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+scan="$repo_root/../tools/check-exception.ps1"
+[ -f "$scan" ] || scan="$repo_root/tools/check-exception.ps1"
+if [ ! -f "$scan" ]; then
+  echo "[exception-gate] 找不到 tools/check-exception.ps1，跳过" >&2
+  exit 0
+fi
+
+if ! git diff --cached --name-only -- '*.cs' | grep -q .; then
+  exit 0
+fi
+
+mod_name="MegaWaterTank"
+if [ -n "$mod_name" ]; then
+  powershell -NoProfile -ExecutionPolicy Bypass -File "$scan" -Scope Staged -Mod "$mod_name" -Quiet
+else
+  powershell -NoProfile -ExecutionPolicy Bypass -File "$scan" -Scope Staged -Quiet
+fi
+status=$?
+
+if [ "$status" -eq 1 ]; then
+  echo "[exception-gate] 阻断：新增/修改行有异常处理 Error。" >&2
+  if [ -n "$mod_name" ]; then
+    echo "  查看明细：powershell -NoProfile -File \"$scan\" -Scope Staged -Mod \"$mod_name\"" >&2
+  else
+    echo "  查看明细：powershell -NoProfile -File \"$scan\" -Scope Staged" >&2
+  fi
+elif [ "$status" -ne 0 ]; then
+  echo "[exception-gate] 扫描器失败（exit $status），先别提交。" >&2
+fi
+exit "$status"

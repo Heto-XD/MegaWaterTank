@@ -19,11 +19,14 @@ megatank.shop.suffix.nomoney, (not enough funds)
 megatank.shop.bought.tank,Deal. The tank and 1 cell are in the back room. Balance {0}.
 megatank.shop.bought.cell,Deal. 1 cell is in the back room. Balance {0}.
 megatank.shop.bought.expand,Deal. Every container is now {0} L. Balance {1}.
+megatank.shop.bought.plain,Deal. Balance {0}.
+megatank.shop.bought.expand.fallback,Deal. The expansion is now active. Balance {0}.
 megatank.shop.refuse.money,That costs {0}; cash plus favours does not cover it.
 megatank.shop.refuse.cooldown,You already bought that today. Come back tomorrow.
 megatank.shop.refuse.maxed,Already at the {0} L ceiling - nothing left to expand.
 megatank.shop.refuse.fail,The expansion did not reach the save; your money was refunded.
-megatank.shop.refuse.error,Something broke; you were not charged. Please report this log line.
+megatank.shop.refuse.error,Something broke; the order did not complete. Any charge was refunded. Please report this log line.
+megatank.shop.refuse.delivery,The back room could not take the order; the payment was refunded. Please report this log line.
 megatank.shop.hangup,End the call
 
 megatank.cfg.sec.diagnostics,Diagnostics
@@ -40,3 +43,6 @@ megatank.cfg.auto,Auto reserve from output
 megatank.cfg.auto.tip,On: expected output + 0.5 L margin. Off: use the fixed amount above.
 megatank.cfg.continuous,Keep reserve all day
 megatank.cfg.continuous.tip,Off: reserve before the night and refill after production. On: keep it all day; the tank shows slightly less.
+megatank.shop.refuse.fail.refund,The expansion did not reach the save and the refund failed. Please report this log line.
+megatank.shop.refuse.delivery.refund,The back room could not take the order; the refund failed. Please report this log line.
+megatank.shop.refuse.error.refund,Something broke; the order did not complete and the refund failed. Please report this log line.

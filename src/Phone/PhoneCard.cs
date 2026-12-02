@@ -38,8 +38,21 @@ namespace MegaTank
         {
             try
             {
+                // 0.46D 实机：OnGameLoadedLate 可能早于 PhoneClientDict 就绪，旧代码在这里
+                // 静默 return，电话簿永远没有名片。必须先判 HasInstance，避免 Instance 的
+                // 懒创建把判断变成“看起来有实例但字典是空的”。
+                if (!PlayerStore.HasInstance)
+                {
+                    Log.Once("phone-no-instance", "电话名片跳过：PlayerStore 尚未就绪");
+                    return;
+                }
+
                 var ps = PlayerStore.Instance;
-                if (ps == null || ps.PhoneClientDict == null) return;
+                if (ps == null || ps.PhoneClientDict == null)
+                {
+                    Log.Once("phone-no-dict", "电话名片跳过：PhoneClientDict 尚未就绪");
+                    return;
+                }
 
                 long number = ResolveNumber(ps);
                 if (number <= 0)
@@ -74,11 +87,45 @@ namespace MegaTank
                 {
                     client.phoneState = StorePhoneClient.PhoneState.Regular;
                 }
+                Log.Info("电话名片已就绪（复用），号码 " + number);
             }
             catch (Exception e)
             {
                 Log.Once("phone-install", "电话名片写入失败：" + e.Message);
             }
+        }
+
+        /// <summary>
+        /// 巡检兜底：名片必须既在字典里、locID 也是我们的标记才算已装。
+        /// 0.46D 的 OnGameLoadedLate 时点不可靠；FrameTicker 每秒查一次，成功后就只剩一次字典查找。
+        /// </summary>
+        internal static bool IsPresent
+        {
+            get
+            {
+                if (_number <= 0 || !PlayerStore.HasInstance) return false;
+
+                var ps = PlayerStore.Instance;
+                if (ps == null || ps.PhoneClientDict == null) return false;
+
+                StorePhoneClient client;
+                return ps.PhoneClientDict.TryGetValue(_number, out client)
+                    && client != null
+                    && string.Equals(client.locID, LocIdMarker, StringComparison.Ordinal);
+            }
+        }
+
+        /// <summary>未装就补装；由 FrameTicker 按秒节流调用。</summary>
+        internal static void EnsureInstalled()
+        {
+            // 主菜单阶段 PlayerStore 可能还没创建；不要在这里调 Install 触发一次无意义告警。
+            if (!PlayerStore.HasInstance) return;
+
+            var ps = PlayerStore.Instance;
+            if (ps == null || ps.PhoneClientDict == null || ps.PhoneClientDict.Count == 0) return;
+
+            if (IsPresent) return;
+            Install();
         }
 
         /// <summary>挑一个没被别人占的号码；已经是我们自己的就复用（读档/换档都幂等）。</summary>

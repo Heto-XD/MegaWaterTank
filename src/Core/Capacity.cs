@@ -76,9 +76,12 @@ namespace MegaTank
         /// <summary>
         /// 升一档并**立即**应用到场上所有容器（用户要求：购买后马上生效）。
         /// 返回新等级；已满级或写档失败返回 -1。
+        /// <paramref name="committed"/> 为 true 表示等级已经写进存档：此后即使
+        /// 应用容量/日志失败也不能让交易层退款，否则会出现“退了钱但等级还在”的免费扩容。
         /// </summary>
-        internal static int Upgrade()
+        internal static int Upgrade(out bool committed)
         {
+            committed = false;
             if (!CanUpgrade) return -1;
 
             int next = Level + 1;
@@ -92,11 +95,22 @@ namespace MegaTank
                 return -1;
             }
 
+            committed = true;
             _cachedLevel = next;
             _cacheValid = true;
 
-            int applied = ApplyAll();
-            Log.Info("扩容至 Lv." + next + "（" + Ids.CapacityAt(next) + " ml），已应用到 " + applied + " 个容器");
+            // 写档已经成功：后面的应用/日志只能算副作用，不能再把异常抛回交易层。
+            try
+            {
+                int applied = ApplyAll();
+                Log.Info("扩容至 Lv." + next + "（" + Ids.CapacityAt(next) + " ml），已应用到 " + applied + " 个容器");
+            }
+            catch (Exception e)
+            {
+                // EXC: best-effort owner=核桃 expires=2027-06-01 — 等级已写档，应用/日志失败只影响观感，不能回滚交易
+                Fault.Mark(Fault.Cosmetic);
+                Log.Once("cap-post", "扩容已写档，但应用/日志失败（下次进档会补应用）：" + e.Message);
+            }
             return next;
         }
 

@@ -1,6 +1,6 @@
 ﻿# Mega Water Tank
 
-Version: 0.17.1 · 2026-11-30
+Version: 0.17.4 · 2026-12-02
 
 Game versions: **0.46D – 1.0** (public 0.46D / 1.0.0.x)
 
@@ -59,7 +59,7 @@ The right 2×2 area holds **4 filter cartridges**:
 
 - normal, advanced, hydroreed, kotton and other 1-cell filters are accepted;
 - order is **top-left → top-right → bottom-left → bottom-right**; the next usable filter takes over when one is depleted;
-- `uv_filter` is rejected;
+- UV Lamp is rejected;
 - filters only clean water **entering the main tank** (faucet, bottle, machine transfer); reservoir/cell circulation is not filtered.
 
 ### Other

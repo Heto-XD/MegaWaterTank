@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 using System;
+using UnityEngine;
 
 namespace MegaTank
 {
@@ -12,8 +13,69 @@ namespace MegaTank
     /// </summary>
     internal static class Boot
     {
+        private static bool _loaded;
+
+        /// <summary>
+        /// 0.46D 兜底：`PlayerStore.LoadGame()` 在 `DecodeSaveItem` 抛 NRE 时会在
+        /// `FireOnGameLoadedLate()` 之前中断（实机栈：MachineHelper.LoadUpgrade → DecodeSaveItem_Patch1
+        /// → LoadGame_Patch7），导致本 mod 的所有延迟补丁/名片/扩容都不装。
+        /// FrameTicker 在存档真正进店后（PhoneClientDict 已有原版联系人）补跑一次；正常进档时
+        /// OnLoadedLate 已把 `_loaded` 置 true，这里只是空判断。
+        /// </summary>
+        internal static void OnLoadInit()
+        {
+            _loaded = false;
+        }
+
+        internal static void EnsureLoaded()
+        {
+            if (_loaded) return;
+            if (!Is046D()) return; // 1.0.0.16 的 OnGameLoadedLate 正常触发，不让兜底改变已验证路径
+            if (!PlayerStore.HasInstance || EmporiumEntry.Instance == null) return;
+
+            var ps = PlayerStore.Instance;
+            if (ps == null || ps.PhoneClientDict == null || ps.PhoneClientDict.Count == 0) return;
+
+            Log.Info("OnLoadedLate 未触发，巡检兜底执行进档安装");
+            OnLoadedLate();
+        }
+
+        private static bool Is046D()
+        {
+            try
+            {
+                string version = Application.version;
+                return !string.IsNullOrEmpty(version)
+                    && version.StartsWith("0.46", StringComparison.Ordinal);
+            }
+            catch (Exception e)
+            {
+                // EXC: boundary owner=核桃 expires=2027-06-01 — 版本串读取失败按非 0.46D 处理，不影响 1.0.0.16 正常路径
+                Log.Once("boot-version", "读取游戏版本失败，按非 0.46D 处理：" + e.Message);
+                return false;
+            }
+        }
+
         internal static void OnLoadedLate()
         {
+            Log.Info("OnLoadedLate 触发：HasInstance=" + PlayerStore.HasInstance
+                + " dict=" + (PlayerStore.HasInstance && PlayerStore.Instance.PhoneClientDict != null
+                    ? PlayerStore.Instance.PhoneClientDict.Count.ToString()
+                    : "null"));
+
+            if (!PlayerStore.HasInstance)
+            {
+                Log.Info("OnLoadedLate 跳过：PlayerStore 尚未就绪，等待巡检兜底");
+                return;
+            }
+
+            var ps = PlayerStore.Instance;
+            if (ps == null || ps.PhoneClientDict == null || ps.PhoneClientDict.Count == 0)
+            {
+                Log.Info("OnLoadedLate 跳过：PhoneClientDict 尚未就绪，等待巡检兜底");
+                return;
+            }
+
             // 先开本地化闸：后面的补丁/名片/服务都要取文案
             Step("本地化闸", Text.MarkReady);
 
@@ -43,6 +105,8 @@ namespace MegaTank
 
             // 0.16.0：商品改走电话对话，这里只做旧版（0.15.x）人脉升级注册/页签标签的清理，幂等。
             Step("旧服务清理", Services.BootReady);
+
+            _loaded = true;
         }
 
         /// <summary>
@@ -79,6 +143,7 @@ namespace MegaTank
             Step("新档属性对齐", () => TankAttributes.ApplyAll());
 
             Step("新档旧服务清理", Services.BootReady);
+            _loaded = true;
         }
 
         private static void Step(string what, Action action)

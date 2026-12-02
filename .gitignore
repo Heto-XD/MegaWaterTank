@@ -10,6 +10,9 @@ release.confirmation.local.json
 Localization/*.csv.bak
 *.local.json
 
+# 本地测试临时产物（审查包 / 扫描中间文件）
+_tmp/
+
 # IDE
 .vs/
 .vscode/

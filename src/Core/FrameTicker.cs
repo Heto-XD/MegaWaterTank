@@ -18,6 +18,7 @@ namespace MegaTank
     {
         private static FrameTicker _instance;
         private float _last;
+        private float _nextPhoneCheck;
 
         internal static bool IsAlive => _instance != null;
 
@@ -45,6 +46,15 @@ namespace MegaTank
 
             try
             {
+                // 0.46D 兜底：读档 NRE 可能让 OnGameLoadedLate 根本没触发；
+                // 存档真正进店后（PhoneClientDict 有原版联系人）补跑整套进档安装。
+                if (Time.unscaledTime >= _nextPhoneCheck)
+                {
+                    _nextPhoneCheck = Time.unscaledTime + 1f;
+                    Boot.EnsureLoaded();
+                    PhoneCard.EnsureInstalled();
+                }
+
                 TankRuntime.Tick();
             }
             catch (Exception e)

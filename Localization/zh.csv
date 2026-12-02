@@ -19,11 +19,14 @@ megatank.shop.suffix.nomoney,（余额不足）
 megatank.shop.bought.tank,成交。水箱和 1 个内胆已经放到后仓，余额 {0}。
 megatank.shop.bought.cell,成交。1 个内胆已经放到后仓，余额 {0}。
 megatank.shop.bought.expand,成交。全部容器现在是 {0} L，余额 {1}。
+megatank.shop.bought.plain,成交。余额 {0}。
+megatank.shop.bought.expand.fallback,成交。扩容已经生效，余额 {0}。
 megatank.shop.refuse.money,这单要 {0}，现金加人情不够。
 megatank.shop.refuse.cooldown,这个今天已经买过了，明天再来。
 megatank.shop.refuse.maxed,已经扩到上限 {0} L 了，没得再扩。
 megatank.shop.refuse.fail,扩容没写进存档，钱已经退给你了。
-megatank.shop.refuse.error,这单出岔子了，钱没动。把这条日志报给作者。
+megatank.shop.refuse.error,这单出岔子了，没有成交；若已扣费，钱已经退给你了。把这条日志报给作者。
+megatank.shop.refuse.delivery,后仓放不下，这单没成交，钱已经退给你了。请把这条日志报给作者。
 megatank.shop.hangup,结束通话
 
 megatank.cfg.sec.diagnostics,诊断
@@ -40,3 +43,6 @@ megatank.cfg.auto,按当夜产量自动预留
 megatank.cfg.auto.tip,开：按湿气农场当夜预期产量 + 0.5 升安全余量预留。关：固定使用上面的升数。
 megatank.cfg.continuous,全天保持预留
 megatank.cfg.continuous.tip,关：只在夜间结算前预腾并在生产后回填主池。开：全天维持预留，主池会显示略少。
+megatank.shop.refuse.fail.refund,扩容没写进存档，退款也没成功，请把日志报给作者。
+megatank.shop.refuse.delivery.refund,后仓放不下，这单没成交；退款也没成功，请把日志报给作者。
+megatank.shop.refuse.error.refund,这单出岔子了，没有成交；退款没成功，请把日志报给作者。

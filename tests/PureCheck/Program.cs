@@ -94,9 +94,33 @@ namespace MegaTank.PureCheck
                       Ids.LegacyBaseCapacityMl + lv * Ids.ExpandStepMl);
             }
 
+            // ── 支付拆分（0.17.2 P0）：人情优先、退款按原拆分恢复 ──
+            CheckPayment("支付 人情足够", 600, 0, 500, true, 500, 0);
+            CheckPayment("支付 人情不足转现金", 100, 1000, 500, true, 100, 400);
+            CheckPayment("支付 纯现金", 0, 500, 500, true, 0, 500);
+            CheckPayment("支付 余额不足", 100, 399, 500, false, 0, 0);
+            CheckPayment("支付 大数不溢出", 1_000_000_000, 1_000_000_000, 1_000_000_000, true, 1_000_000_000, 0);
+            CheckPayment("支付 零价", 0, 0, 0, true, 0, 0);
+            CheckPayment("支付 负值按零", -10, 500, 500, true, 0, 500);
+
             Console.WriteLine();
             Console.WriteLine("TOTAL passed=" + _passed + " failed=" + _failed);
             return _failed == 0 ? 0 : 1;
+        }
+
+        private static void CheckPayment(string name, int favor, int cash, int cost,
+            bool expectedOk, int expectedFavor, int expectedCash)
+        {
+            bool ok = PaymentMath.TrySplit(favor, cash, cost, out Payment payment);
+            Check(name + " 可扣", ok, expectedOk);
+            if (!expectedOk)
+            {
+                Check(name + " 失败时 zero", payment.Total, 0);
+                return;
+            }
+            Check(name + " 人情", payment.Favor, expectedFavor);
+            Check(name + " 现金", payment.Cash, expectedCash);
+            Check(name + " 总额", payment.Total, cost);
         }
 
         private static void Check(string name, int actual, int expected)

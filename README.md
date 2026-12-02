@@ -3,7 +3,8 @@
 A water-storage mod for **Probably Stolen** (Unity / Mono, official built-in ModLoader).
 一个给《Probably Stolen》用的储水 mod（官方内置 ModLoader）。
 
-当前版本：**0.17.1** · 2026-11-30  
+当前版本：**0.17.4** · 2026-12-02
+
 适用游戏：**0.46D – 1.0**（公版 0.46D / 1.0.0.x）
 
 - **Main tank + 24 insert cells** — 0.1 t (100 L) to start, 2.0 t at max, **50.0 t** fully loaded (4×6 cells)
@@ -54,7 +55,7 @@ Requires the .NET SDK and a copy of the game's `Managed\` folder for assembly re
 
 ```bash
 dotnet build MegaTank.csproj -c Release
-dotnet run --project tests/PureCheck/PureCheck.csproj   # 58 pure-logic assertions
+dotnet run --project tests/PureCheck/PureCheck.csproj   # 84 pure-logic assertions
 ```
 
 > The optional symbol check compares game API usage against a local decompiled copy

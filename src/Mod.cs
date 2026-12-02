@@ -40,6 +40,7 @@ namespace MegaTank
         {
             Fault.Clear();
             Step("订阅物品注册", () => ModHook.OnModItemDirectoryInit += TankItems.Register);
+            Step("订阅读档开始", () => ModHook.OnGameLoadedInit += Boot.OnLoadInit);
             Step("订阅载入完成", () => ModHook.OnGameLoadedLate += Boot.OnLoadedLate);
             Step("订阅新开局", () => ModHook.OnNewGameStarted += OnNewGameStartedWrap);
             Step("订阅 tooltip", () => ModHook.OnCreateTooltipLate += TankTooltip.Append);
@@ -63,6 +64,7 @@ namespace MegaTank
         public void OnDisable()
         {
             Step("退订物品注册", () => ModHook.OnModItemDirectoryInit -= TankItems.Register);
+            Step("退订读档开始", () => ModHook.OnGameLoadedInit -= Boot.OnLoadInit);
             Step("退订载入完成", () => ModHook.OnGameLoadedLate -= Boot.OnLoadedLate);
             Step("退订新开局", () => ModHook.OnNewGameStarted -= OnNewGameStartedWrap);
             Step("退订 tooltip", () => ModHook.OnCreateTooltipLate -= TankTooltip.Append);
