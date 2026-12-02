@@ -15,7 +15,7 @@
 
 - `dotnet build -c Release`：0 警告 0 错误；PureCheck 全绿；API 兼容 missing 0；版本同步 / 玩家文档 / 文本体检全过。
 - 1.0.0.16 实机复验两场景 **PASS**：MT-001 正常购买（`_test-runs\20261202-125715-MT-001-buy-normal`）、MT-002 满仓退款（`_test-runs\20261202-130152-MT-002-buy-full-refund`）；加载门 0 Exception / 0 MissingMethod。
-- 0.46D 未对 0.17.4 复跑；本条目不把历史 0.46D PASS 作为 0.17.4 的双版本实机证据。本次未发布。
+- 0.46D 对 0.17.4 **MT-001 已复跑 PASS**（2026-12-02 13:45，`_test-runs\20261202-134544-MT-001-buy-normal-046d`）；加载门 `Init v0.17.4` / `audit: game 0.46D` / `延迟补丁 5/5`；`restore.ps1` 四文件 4/4 还原；日志 1 条 `MachineHelper.LoadUpgrade` NRE 非本 mod 栈。本次未发布。
 
 ## 0.17.3 — 2026-12-02
 
