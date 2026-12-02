@@ -19,6 +19,8 @@
     <PlatformTarget>x64</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Stage D 观察轮：只在本试点仓打开 IDE 代码样式进构建；其它仓不跟。 -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
 
